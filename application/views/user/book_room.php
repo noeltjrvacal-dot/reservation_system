@@ -37,6 +37,7 @@
             .container { grid-template-columns: 1fr; margin: 15px auto; padding: 0 12px; gap: 15px; }
             .room-preview img { height: 180px; }
             .booking-form { padding: 20px; }
+            .btn-back { padding: 7px 12px; font-size: 12px; }
         }
     </style>
 </head>

@@ -29,13 +29,41 @@ class Dashboard extends CI_Controller {
     public function add_room() {
         $this->load->model('Room_model');
         if ($this->input->post()) {
+            $image_url = '';
+
+            if (!empty($_FILES['image_file']['name'])) {
+                $upload_path = FCPATH . 'uploads/rooms/';
+                if (!is_dir($upload_path)) {
+                    mkdir($upload_path, 0755, TRUE);
+                }
+                $this->load->library('upload', array(
+                    'upload_path'   => $upload_path,
+                    'allowed_types' => 'jpg|jpeg|png|gif|webp',
+                    'max_size'      => 5120,
+                    'encrypt_name'  => TRUE,
+                ));
+                if ($this->upload->do_upload('image_file')) {
+                    $image_url = base_url('uploads/rooms/' . $this->upload->data('file_name'));
+                } else {
+                    $this->session->set_flashdata('error', 'Upload failed: ' . $this->upload->display_errors('', ''));
+                    $data['user'] = $this->session->userdata();
+                    $this->load->view('dashboard/add_room', $data);
+                    return;
+                }
+            } else {
+                $this->session->set_flashdata('error', 'Please select an image to upload.');
+                $data['user'] = $this->session->userdata();
+                $this->load->view('dashboard/add_room', $data);
+                return;
+            }
+
             $room_data = array(
                 'room_number' => $this->input->post('room_number'),
                 'room_type'   => $this->input->post('room_type'),
                 'price'       => $this->input->post('price'),
                 'capacity'    => $this->input->post('capacity'),
                 'features'    => $this->input->post('features'),
-                'image_url'   => $this->input->post('image_url'),
+                'image_url'   => $image_url,
                 'status'      => 'available'
             );
             if ($this->Room_model->add_room($room_data)) {
@@ -52,13 +80,33 @@ class Dashboard extends CI_Controller {
     public function edit_room($id) {
         $this->load->model('Room_model');
         if ($this->input->post()) {
+            $image_url = $this->input->post('image_url');
+
+            if (!empty($_FILES['image_file']['name'])) {
+                $upload_path = FCPATH . 'uploads/rooms/';
+                if (!is_dir($upload_path)) mkdir($upload_path, 0755, TRUE);
+                $config = array(
+                    'upload_path'   => $upload_path,
+                    'allowed_types' => 'jpg|jpeg|png|gif|webp',
+                    'max_size'      => 5120,
+                    'encrypt_name'  => TRUE,
+                );
+                $this->load->library('upload', $config);
+                if ($this->upload->do_upload('image_file')) {
+                    $image_url = base_url('uploads/rooms/' . $this->upload->data('file_name'));
+                } else {
+                    $this->session->set_flashdata('error', 'Image upload failed: ' . $this->upload->display_errors('', ''));
+                    redirect('dashboard/edit_room/' . $id);
+                }
+            }
+
             $room_data = array(
                 'room_number' => $this->input->post('room_number'),
                 'room_type'   => $this->input->post('room_type'),
                 'price'       => $this->input->post('price'),
                 'capacity'    => $this->input->post('capacity'),
                 'features'    => $this->input->post('features'),
-                'image_url'   => $this->input->post('image_url')
+                'image_url'   => $image_url
             );
             if ($this->Room_model->update_room($id, $room_data)) {
                 $this->session->set_flashdata('success', 'Room updated successfully!');

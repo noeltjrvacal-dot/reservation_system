@@ -59,18 +59,29 @@
         .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
         .alert-error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
         .empty-state { text-align: center; padding: 50px; color: #999; background: white; border-radius: 10px; }
+
+        /* ── RESPONSIVE ── */
         @media (max-width: 768px) {
             .navbar { padding: 12px 15px; }
             .navbar h1 { font-size: 15px; }
             .user-info span { display: none; }
             .btn-logout { padding: 7px 12px; font-size: 12px; }
             .container { padding: 0 12px; margin: 15px auto; }
-            .tabs { gap: 8px; }
-            .tab { padding: 8px 14px; font-size: 12px; }
+            .tabs { gap: 6px; }
+            .tab { padding: 8px 12px; font-size: 12px; }
             .section-title { font-size: 18px; }
             .rooms-grid { grid-template-columns: 1fr; }
-            .bookings-table { display: block; overflow-x: auto; white-space: nowrap; font-size: 12px; }
-            .bookings-table th, .bookings-table td { padding: 10px 8px; }
+
+            /* Bookings: card layout instead of table */
+            .bookings-table thead { display: none; }
+            .bookings-table, .bookings-table tbody, .bookings-table tr, .bookings-table td { display: block; width: 100%; }
+            .bookings-table tr { background: white; border-radius: 10px; margin-bottom: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.08); padding: 12px; }
+            .bookings-table td { padding: 5px 0; border: none; font-size: 13px; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+            .bookings-table td::before { content: attr(data-label); font-weight: 600; color: #888; font-size: 11px; text-transform: uppercase; flex-shrink: 0; min-width: 80px; }
+            .review-form { width: 100%; }
+        }
+        @media (max-width: 400px) {
+            .tab { padding: 7px 10px; font-size: 11px; }
         }
     </style>
 </head>
@@ -160,12 +171,12 @@
                     <tbody>
                         <?php foreach($my_bookings as $b): ?>
                             <tr>
-                                <td>Room <?php echo $b->room_number; ?></td>
-                                <td><?php echo $b->room_type; ?></td>
-                                <td><?php echo date('M d, Y', strtotime($b->check_in_date)); ?></td>
-                                <td><?php echo date('M d, Y', strtotime($b->check_out_date)); ?></td>
-                                <td>₱<?php echo number_format($b->total_price, 2); ?></td>
-                                <td>
+                                <td data-label="Room">Room <?php echo $b->room_number; ?></td>
+                                <td data-label="Type"><?php echo $b->room_type; ?></td>
+                                <td data-label="Check-in"><?php echo date('M d, Y', strtotime($b->check_in_date)); ?></td>
+                                <td data-label="Check-out"><?php echo date('M d, Y', strtotime($b->check_out_date)); ?></td>
+                                <td data-label="Total">₱<?php echo number_format($b->total_price, 2); ?></td>
+                                <td data-label="Status">
                                     <span class="status-badge status-<?php echo $b->status; ?>">
                                         <?php
                                             $labels = ['pending'=>'⏳ Pending','confirmed'=>'✅ Confirmed','rejected'=>'❌ Rejected','checked_out'=>'🏁 Checked Out'];
@@ -173,7 +184,7 @@
                                         ?>
                                     </span>
                                 </td>
-                                <td>
+                                <td data-label="Payment">
                                     <?php if(isset($b->payment_status) && $b->payment_status === 'paid'): ?>
                                         <span class="status-badge payment-paid">💳 Paid</span>
                                     <?php elseif($b->status === 'confirmed'): ?>
@@ -182,7 +193,7 @@
                                         <span class="status-badge payment-unpaid">⏳ Unpaid</span>
                                     <?php endif; ?>
                                 </td>
-                                <td>
+                                <td data-label="Review">
                                     <?php if($b->status === 'checked_out'): ?>
                                         <?php if(in_array($b->id, $reviewed_bookings)): ?>
                                             <span class="reviewed-badge"><i class="fas fa-check"></i> Reviewed</span>

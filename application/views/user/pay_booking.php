@@ -35,6 +35,8 @@
             .navbar h1 { font-size: 15px; }
             .container { margin: 15px auto; padding: 0 12px; }
             .card { padding: 20px; }
+            .btn-back { padding: 7px 12px; font-size: 12px; }
+            .summary-row { font-size: 13px; }
         }
     </style>
 </head>

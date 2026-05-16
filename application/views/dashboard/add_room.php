@@ -22,6 +22,10 @@
         .btn-primary:hover { background: #27ae60; }
         .btn-secondary { background: #95a5a6; color: white; }
         .btn-secondary:hover { background: #7f8c8d; }
+        .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; }
+        .alert-error   { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .alert-success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .upload-hint { font-size: 12px; color: #888; margin-top: 6px; }
     </style>
 </head>
 <body>
@@ -31,7 +35,14 @@
                 <h2><i class="fas fa-plus-circle"></i> Add New Room</h2>
             </div>
 
-            <form action="<?php echo site_url('dashboard/add_room'); ?>" method="post">
+            <?php if($this->session->flashdata('error')): ?>
+                <div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> <?php echo $this->session->flashdata('error'); ?></div>
+            <?php endif; ?>
+            <?php if($this->session->flashdata('success')): ?>
+                <div class="alert alert-success"><i class="fas fa-check-circle"></i> <?php echo $this->session->flashdata('success'); ?></div>
+            <?php endif; ?>
+
+            <form action="<?php echo site_url('dashboard/add_room'); ?>" method="post" enctype="multipart/form-data">
                 <div class="form-group">
                     <label>Room Number</label>
                     <input type="text" name="room_number" required placeholder="e.g., 101">
@@ -64,8 +75,13 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Image URL</label>
-                    <input type="text" name="image_url" required placeholder="https://example.com/image.jpg">
+                    <label>Room Image <span style="color:#e74c3c;">*</span></label>
+                    <input type="file" name="image_file" id="image_file" accept="image/jpeg,image/png,image/gif,image/webp" onchange="previewFile(this)" style="width:100%;padding:10px;border:1px solid #e0e0e0;border-radius:5px;font-size:13px;" required>
+                    <div class="upload-hint"><i class="fas fa-info-circle"></i> Accepted: JPG, PNG, GIF, WEBP &mdash; Max 5MB</div>
+                    <div id="previewBox" style="margin-top:10px;display:none;">
+                        <img id="imgPreview" src="" alt="Preview" style="width:100%;max-height:220px;object-fit:cover;border-radius:8px;border:1px solid #e0e0e0;">
+                    </div>
+                    <input type="hidden" name="image_url" value="">
                 </div>
 
                 <div class="form-actions">
@@ -75,5 +91,17 @@
             </form>
         </div>
     </div>
+    <script>
+    function previewFile(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('imgPreview').src = e.target.result;
+                document.getElementById('previewBox').style.display = 'block';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+    </script>
 </body>
 </html>

@@ -31,7 +31,7 @@
                 <h2><i class="fas fa-edit"></i> Edit Room</h2>
             </div>
 
-            <form action="<?php echo site_url('dashboard/edit_room/'.$room->id); ?>" method="post">
+            <form action="<?php echo site_url('dashboard/edit_room/'.$room->id); ?>" method="post" enctype="multipart/form-data">
                 <div class="form-group">
                     <label>Room Number</label>
                     <input type="text" name="room_number" value="<?php echo $room->room_number; ?>" required>
@@ -63,14 +63,14 @@
                 </div>
 
                 <div class="form-group">
-                    <label>Image URL</label>
-                    <input type="text" name="image_url" id="image_url" value="<?php echo $room->image_url; ?>" required placeholder="https://..." oninput="previewImg(this.value)">
-                    <div style="margin-top:10px;">
-                        <img id="imgPreview" src="<?php echo $room->image_url; ?>" alt="Preview"
-                             style="width:100%;max-height:180px;object-fit:cover;border-radius:8px;border:1px solid #e0e0e0;"
-                             onerror="this.src='https://placehold.co/600x300?text=Invalid+Image+URL'">
+                    <label>Room Image</label>
+                    <input type="file" name="image_file" id="image_file" accept="image/*" onchange="previewFile(this)" style="width:100%;padding:10px;border:1px solid #e0e0e0;border-radius:5px;font-size:13px;">
+                    <div id="previewBox" style="margin-top:10px;">
+                       <img id="imgPreview"
+     src="<?php echo base_url('uploads/rooms/' . $room->image_url); ?>"
+     alt="Preview">
                     </div>
-                    <small style="color:#888;font-size:12px;">Paste a full image URL starting with https://</small>
+                    <input type="hidden" id="image_url" name="image_url" value="<?php echo $room->image_url; ?>">
                 </div>
 
                 <div class="form-actions">
@@ -80,9 +80,19 @@
             </form>
         </div>
     </div>    <script>
-    function previewImg(url) {
-        var img = document.getElementById('imgPreview');
-        img.src = url || 'https://placehold.co/600x300?text=Invalid+Image+URL';
+    function previewFile(input) {
+        if (input.files && input.files[0]) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('imgPreview').src = e.target.result;
+                document.getElementById('image_url').value = '';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+    function previewUrl(url) {
+        document.getElementById('imgPreview').src = url || 'https://placehold.co/600x300?text=Invalid+Image';
+        document.getElementById('image_file').value = '';
     }
     </script>
 </body>
