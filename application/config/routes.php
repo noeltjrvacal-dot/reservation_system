@@ -1,0 +1,30 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+$route['default_controller']                    = 'auth/login';
+$route['login']                                 = 'auth/login';
+$route['register']                              = 'auth/register';
+$route['logout']                                = 'auth/logout';
+$route['forgot_password']                       = 'auth/forgot_password';
+$route['reset_password/(:any)']                 = 'auth/reset_password/$1';
+$route['dashboard']                             = 'dashboard/index';
+$route['dashboard/checkin']                     = 'dashboard/checkin';
+$route['dashboard/check_in']                    = 'dashboard/checkin';
+$route['dashboard/room_types']                  = 'dashboard/room_types';
+$route['dashboard/guests']                      = 'dashboard/guests';
+$route['dashboard/add_room']                    = 'dashboard/add_room';
+$route['dashboard/edit_room/(:num)']            = 'dashboard/edit_room/$1';
+$route['dashboard/delete_room/(:num)']          = 'dashboard/delete_room/$1';
+$route['dashboard/confirm_booking/(:num)']      = 'dashboard/confirm_booking/$1';
+$route['dashboard/reject_booking/(:num)']       = 'dashboard/reject_booking/$1';
+$route['dashboard/checkout_booking/(:num)']     = 'dashboard/checkout_booking/$1';
+$route['dashboard/confirm_payment/(:num)']      = 'dashboard/confirm_payment/$1';
+$route['dashboard/filter_rooms/(:any)']         = 'dashboard/filter_rooms/$1';
+$route['user/dashboard']                        = 'user/dashboard';
+$route['user/book_room/(:num)']                 = 'user/book_room/$1';
+$route['user/submit_booking']                   = 'user/submit_booking';
+$route['user/pay_booking/(:num)']               = 'user/pay_booking/$1';
+$route['user/submit_payment']                   = 'user/submit_payment';
+$route['user/submit_review']                    = 'user/submit_review';
+$route['404_override']                          = '';
+$route['translate_uri_dashes']                  = FALSE;
